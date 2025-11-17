@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <title>Diák Sorsoló & Csoportosító</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      background: linear-gradient(135deg, #ffecd2, #fcb69f);
+      padding: 20px;
+    }
+
+    .app {
+      max-width: 1100px;
+      width: 100%;
+      background: #ffffffee;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+      padding: 24px 24px 32px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 span.emoji {
+      font-size: 1.6rem;
+    }
+
+    .subtitle {
+      color: #666;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffe6f0;
+      color: #b00063;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      border-radius: 16px;
+      border: 2px dashed #ffb347;
+      padding: 10px 12px;
+      resize: vertical;
+      font-size: 0.95rem;
+      outline: none;
+      background: #fffaf3;
+    }
+
+    textarea:focus {
+      border-color: #ff7f50;
+      box-shadow: 0 0 0 3px rgba(255, 127, 80, 0.25);
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff7f50, #ff4b81);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(255, 99, 132, 0.4);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: #ff4b81;
+      border: 1px solid #ffb6c1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: #555;
+      border: 1px dashed #ccc;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-secondary:hover {
+      background: #fff7fb;
+    }
+
+    .btn-outline:hover {
+      background: #ffffffaa;
+    }
+
+    .side-card {
+      background: #fff6ff;
+      border-radius: 20px;
+      padding: 14px 14px 16px;
+      border: 1px solid #ffd2ff;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #555;
+    }
+
+    .side-card h3 {
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .side-card ul {
+      padding-left: 18px;
+      margin-top: 4px;
+      display: grid;
+      gap: 2px;
+    }
+
+    .result-box {
+      background: #fff;
+      border-radius: 20px;
+      padding: 12px 14px 16px;
+      border: 1px solid #ffe1c7;
+      max-height: 330px;
+      overflow: auto;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-tag {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fff3da;
+      color: #b85d00;
+      font-weight: 500;
+    }
+
+    .result-content {
+      font-size: 0.9rem;
+      line-height: 1.4;
+      white-space: pre-line;
+    }
+
+    .result-list {
+      list-style: none;
+      display: grid;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .result-list li {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #fff7f2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+
+    .badge-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #ffcc80;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #704000;
+    }
+
+    .groups-wrapper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .group-card {
+      background: #fff9fb;
+      border-radius: 14px;
+      padding: 6px 8px 8px;
+      border: 1px solid #ffd4e3;
+      font-size: 0.85rem;
+    }
+
+    .group-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.85rem;
+    }
+
+    .group-member {
+      background: #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      border: 1px solid #ffe0eb;
+      margin: 2px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-member span {
+      font-size: 0.8rem;
+    }
+
+    .winner {
+      text-align: center;
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #fff8e1, #ffecb3);
+      border: 1px solid #ffd54f;
+      font-weight: 700;
+      font-size: 1rem;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .winner.show {
+      display: block;
+      animation: pop-in 0.4s ease-out;
+    }
+
+    @keyframes pop-in {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .winner-name {
+      font-size: 1.2rem;
+      color: #d84315;
+      margin-top: 3px;
+    }
+
+    .confetti {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255, 99, 132, 0.5) 0, transparent 45%),
+        radial-gradient(circle at 80% 10%, rgba(54, 162, 235, 0.5) 0, transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(255, 206, 86, 0.5) 0, transparent 45%),
+        radial-gradient(circle at 90% 75%, rgba(75, 192, 192, 0.5) 0, transparent 45%);
+      opacity: 0.7;
+      mix-blend-mode: multiply;
+    }
+
+    .controls-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 0.85rem;
+    }
+
+    .controls-inline label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .controls-inline input[type="number"] {
+      width: 64px;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid #ffb6c1;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .controls-inline input[type="number"]:focus {
+      border-color: #ff4b81;
+      box-shadow: 0 0 0 2px rgba(255, 75, 129, 0.2);
+    }
+
+    .footer-note {
+      margin-top: 10px;
+      font-size: 0.75rem;
+      color: #888;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Bal oldal: bevitel -->
+    <div>
+      <div class="pill">🎒 Diák sorsoló & csoportosító</div>
+      <h1><span class="emoji">✨</span>Vidám diák-rendező</h1>
+      <div class="subtitle">
+        Írd be a diákokat soronként, majd kattints a gombokra:
+        rendezés, random csoportosítás vagy egy diák kisorsolása.
+      </div>
+
+      <div class="section">
+        <div class="section-title">Diákok listája</div>
+        <textarea id="students" placeholder="Minden diák egy külön sorban:
+Kovács Anna
+Nagy Péter
+Szabó Luca
+..."></textarea>
+        <div class="hint">Tipp: bemásolhatod az osztálynévsort is, csak legyen egy diák / sor.</div>
+
+        <div class="buttons">
+          <button class="btn-primary" id="btn-sort">
+            🔤 ABC-sorrend
+          </button>
+          <button class="btn-secondary" id="btn-shuffle">
+            🔀 Véletlen sorrend
+          </button>
+          <button class="btn-outline" id="btn-clear">
+            🧹 Lista törlése
+          </button>
+        </div>
+
+        <div class="side-card">
+          <h3>💡 Mini útmutató</h3>
+          <ul>
+            <li>Írd be a diákokat soronként.</li>
+            <li>Rendezz ABC szerint vagy keverd meg őket.</li>
+            <li>Add meg a csoportlétszámot, majd oszd be őket.</li>
+            <li>Sorsolj egy diákot a “Sorsolj egy diákot” gombbal.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Jobb oldal: eredmények -->
+    <div>
+      <div class="result-box" id="result-box">
+        <div class="result-header">
+          <div class="result-title">
+            📋 <span id="result-title-text">Nincs még eredmény</span>
+          </div>
+          <div class="result-tag" id="result-tag">Várakozik…</div>
+        </div>
+        <div class="result-content" id="result-content">
+          Ide kerül a rendezett lista, a csoportbeosztás vagy a kisorsolt diák neve.
+        </div>
+      </div>
+
+      <div class="controls-inline">
+        <label>
+          👥 Csoportlétszám:
+          <input type="number" id="group-size" value="3" min="1" />
+        </label>
+        <button class="btn-secondary" id="btn-groups">
+          🧩 Random csoportok
+        </button>
+        <button class="btn-primary" id="btn-pick">
+          🎯 Sorsolj egy diákot
+        </button>
+      </div>
+
+      <div class="winner" id="winner-box">
+        <div class="confetti"></div>
+        🎉 A mai szerencsés diák:
+        <div class="winner-name" id="winner-name"></div>
+      </div>
+
+      <div class="footer-note">
+        Készült: tanári használatra, vidám órakezdéshez 😊
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Segédfüggvény: diákok beolvasása
+    function getStudents() {
+      const raw = document.getElementById("students").value;
+      return raw
+        .split("\n")
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    // Segédfüggvény: lista kirajzolása
+    function renderList(title, tag, students) {
+      const titleEl = document.getElementById("result-title-text");
+      const tagEl = document.getElementById("result-tag");
+      const contentEl = document.getElementById("result-content");
+
+      titleEl.textContent = title;
+      tagEl.textContent = tag;
+
+      if (students.length === 0) {
+        contentEl.textContent = "Nincs megjeleníthető diák. Adj hozzá neveket bal oldalt!";
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      ul.className = "result-list";
+
+      students.forEach((name, index) => {
+        const li = document.createElement("li");
+        const badge = document.createElement("span");
+        badge.className = "badge-index";
+        badge.textContent = index + 1;
+        const text = document.createElement("span");
+        text.textContent = name;
+        li.appendChild(badge);
+        li.appendChild(text);
+        ul.appendChild(li);
+      });
+
+      contentEl.innerHTML = "";
+      contentEl.appendChild(ul);
+    }
+
+    // Segédfüggvény: csoportok kirajzolása
+    function renderGroups(groups) {
+      const titleEl = document.getElementById("result-title-text");
+      const tagEl = document.getElementById("result-tag");
+      const contentEl = document.getElementById("result-content");
+
+      titleEl.textContent = "Random csoportbeosztás";
+      tagEl.textContent = `Összes diák: ${groups.reduce((sum, g) => sum + g.length, 0)}`;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "groups-wrapper";
+
+      groups.forEach((group, i) => {
+        const card = document.createElement("div");
+        card.className = "group-card";
+
+        const title = document.createElement("div");
+        title.className = "group-title";
+        title.textContent = `Csoport ${i + 1}`;
+        card.appendChild(title);
+
+        group.forEach((name, index) => {
+          const member = document.createElement("div");
+          member.className = "group-member";
+
+          const indexSpan = document.createElement("span");
+          indexSpan.className = "badge-index";
+          indexSpan.textContent = index + 1;
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = name;
+
+          member.appendChild(indexSpan);
+          member.appendChild(nameSpan);
+          card.appendChild(member);
+        });
+
+        wrapper.appendChild(card);
+      });
+
+      contentEl.innerHTML = "";
+      contentEl.appendChild(wrapper);
+    }
+
+    // Segédfüggvény: tömb keverése (Fisher–Yates)
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Eseménykezelők
+    document.getElementById("btn-sort").addEventListener("click", () => {
+      const students = getStudents();
+      if (students.length === 0) {
+        alert("Nincs diák a listában. Előbb add meg a neveket!");
+        return;
+      }
+      const sorted = students.slice().sort((a, b) =>
+        a.localeCompare(b, "hu", { sensitivity: "base" })
+      );
+      renderList("Diákok ABC-sorrendben", `Összes diák: ${sorted.length}`, sorted);
+      document.getElementById("winner-box").classList.remove("show");
+    });
+
+    document.getElementById("btn-shuffle").addEventListener("click", () => {
+      const students = getStudents();
+      if (students.length === 0) {
+        alert("Nincs diák a listában. Előbb add meg a neveket!");
+        return;
+      }
+      const mixed = shuffleArray(students);
+      renderList("Diákok véletlen sorrendben", `Összes diák: ${mixed.length}`, mixed);
+      document.getElementById("winner-box").classList.remove("show");
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      if (!confirm("Biztosan törlöd az egész listát?")) return;
+      document.getElementById("students").value = "";
+      document.getElementById("result-title-text").textContent = "Nincs még eredmény";
+      document.getElementById("result-tag").textContent = "Várakozik…";
+      document.getElementById("result-content").textContent =
+        "Ide kerül a rendezett lista, a csoportbeosztás vagy a kisorsolt diák neve.";
+      document.getElementById("winner-box").classList.remove("show");
+    });
+
+    document.getElementById("btn-groups").addEventListener("click", () => {
+      const students = getStudents();
+      if (students.length === 0) {
+        alert("Nincs diák a listában. Előbb add meg a neveket!");
+        return;
+      }
+      const groupSize = parseInt(document.getElementById("group-size").value, 10);
+      if (isNaN(groupSize) || groupSize <= 0) {
+        alert("Adj meg egy 1-nél nagyobb csoportlétszámot!");
+        return;
+      }
+      if (groupSize > students.length) {
+        alert("A csoportlétszám nagyobb, mint az összes diák száma!");
+        return;
+      }
+
+      const shuffled = shuffleArray(students);
+      const groups = [];
+      for (let i = 0; i < shuffled.length; i += groupSize) {
+        groups.push(shuffled.slice(i, i + groupSize));
+      }
+
+      renderGroups(groups);
+      document.getElementById("winner-box").classList.remove("show");
+    });
+
+    document.getElementById("btn-pick").addEventListener("click", () => {
+      const students = getStudents();
+      if (students.length === 0) {
+        alert("Nincs diák a listában. Előbb add meg a neveket!");
+        return;
+      }
+      const index = Math.floor(Math.random() * students.length);
+      const winner = students[index];
+
+      const winnerBox = document.getElementById("winner-box");
+      const winnerName = document.getElementById("winner-name");
+      winnerName.textContent = winner;
+      winnerBox.classList.remove("show");
+      void winnerBox.offsetWidth; // reflow trükk az animáció újraindításához
+      winnerBox.classList.add("show");
+
+      document.getElementById("result-title-text").textContent = "Kisorsolt diák";
+      document.getElementById("result-tag").textContent = "🎯 Válassz újra, ha szeretnél!";
+      document.getElementById("result-content").textContent =
+        "A nyertes nevét a sárga dobozban látod alul.";
+    });
+  </script>
+</body>
+</html>
